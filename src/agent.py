@@ -107,7 +107,8 @@ def score_from_response(response_text: str) -> int | None:
     """Extract the numeric quality score from an agent response, if present."""
     try:
         data = json.loads(response_text)
-        return data.get("score")
+        if isinstance(data, dict):
+            return data.get("score")
     except json.JSONDecodeError:
         pass
     match = re.search(r'"score"\s*:\s*(\d+)', response_text)

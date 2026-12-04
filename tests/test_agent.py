@@ -122,6 +122,12 @@ def test_score_from_malformed_json():
     assert score_from_response(text) == 55
 
 
+def test_score_from_non_object_json():
+    from src.agent import score_from_response
+    assert score_from_response("[1, 2]") is None
+    assert score_from_response("42") is None
+
+
 def test_score_from_no_score():
     from src.agent import score_from_response
     assert score_from_response("No score here.") is None

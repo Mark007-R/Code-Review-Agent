@@ -37,6 +37,10 @@ def _resolve_safe_path(user_path: str) -> Path:
             status_code=403,
             detail=f"Path is outside the allowed root ({FILE_ROOT}).",
         )
+    # Never send secrets (.env files, git config/credentials) to the LLM.
+    parts = [p.lower() for p in candidate.relative_to(FILE_ROOT).parts]
+    if ".git" in parts or (parts and parts[-1].startswith(".env") and parts[-1] != ".env.example"):
+        raise HTTPException(status_code=403, detail="Reviewing .env or .git files is not allowed.")
     return candidate
 
 # CORS_ALLOW_ORIGINS env var lets deployments override; default is local dev only.
@@ -84,6 +88,8 @@ def handle_file(req: FileRequest):
         response = review_file(str(safe_path))
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail=f"File not found: {req.path}")
+    except (OSError, UnicodeDecodeError):
+        raise HTTPException(status_code=400, detail=f"Not a readable text file: {req.path}")
     except AgentError as exc:
         raise HTTPException(status_code=502, detail=str(exc))
     return {"response": response, "history_length": len(conversation_history)}

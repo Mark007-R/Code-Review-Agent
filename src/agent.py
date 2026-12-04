@@ -107,7 +107,8 @@ def score_from_response(response_text: str) -> int | None:
     """Extract the numeric quality score from an agent response, if present."""
     try:
         data = json.loads(response_text)
-        return data.get("score")
+        if isinstance(data, dict):
+            return data.get("score")
     except json.JSONDecodeError:
         pass
     match = re.search(r'"score"\s*:\s*(\d+)', response_text)
@@ -162,6 +163,9 @@ def main() -> None:
             response = review_file(file_cmd_path) if file_cmd_path else chat(user_input)
         except FileNotFoundError as exc:
             print(f"Agent: File not found: {exc.filename or file_cmd_path}\n")
+            continue
+        except (OSError, UnicodeDecodeError):
+            print(f"Agent: Not a readable text file: {file_cmd_path}\n")
             continue
         except AgentError as exc:
             print(f"Agent: {exc}\n")

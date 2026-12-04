@@ -122,6 +122,12 @@ def test_score_from_malformed_json():
     assert score_from_response(text) == 55
 
 
+def test_score_from_non_object_json():
+    from src.agent import score_from_response
+    assert score_from_response("[1, 2]") is None
+    assert score_from_response("42") is None
+
+
 def test_score_from_no_score():
     from src.agent import score_from_response
     assert score_from_response("No score here.") is None
@@ -171,6 +177,13 @@ def test_score_format_invalid_json():
     text = "Here are some findings: summary, score mentioned."
     score = score_format(text)
     assert 0.0 <= score <= 1.0
+
+
+def test_scorers_handle_non_object_json():
+    from src.benchmark import score_format, score_false_positives
+    for text in ("[]", "42", '{"findings": null}', '{"findings": ["x", {"description": null}]}'):
+        assert 0.0 <= score_format(text) <= 1.0
+        assert score_false_positives(text, "x = 1") == 1.0
 
 
 def test_compute_composite_perfect():

@@ -155,7 +155,7 @@ def score_format(response: str) -> float:
         data = json.loads(response)
         present = required_keys.intersection(data.keys())
         return len(present) / len(required_keys)
-    except (json.JSONDecodeError, TypeError):
+    except (json.JSONDecodeError, TypeError, AttributeError):
         text_hits = sum(1 for k in required_keys if k in response.lower())
         return (text_hits / len(required_keys)) * 0.5
 
@@ -164,14 +164,16 @@ def score_false_positives(response: str, code: str) -> float:
     """Penalty for findings about symbols not in the code."""
     try:
         data = json.loads(response)
-        findings = data.get("findings", [])
-    except (json.JSONDecodeError, TypeError):
+        findings = data.get("findings") or []
+    except (json.JSONDecodeError, TypeError, AttributeError):
         return 1.0
 
     code_tokens = set(re.findall(r'\w+', code))
     penalty = 0
     for f in findings:
-        desc = f.get("description", "") + f.get("title", "")
+        if not isinstance(f, dict):
+            continue
+        desc = str(f.get("description") or "") + str(f.get("title") or "")
         mentioned = set(re.findall(r'`(\w+)`', desc))
         hallucinated = mentioned - code_tokens
         if len(hallucinated) > 2:

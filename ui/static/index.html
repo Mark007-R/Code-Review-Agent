@@ -1124,17 +1124,17 @@ function renderFindings(d) {
   const sevBadges = ['critical','high','medium','low'].map(s => {
     const n = sb[s] || 0;
     if (!n) return '';
-    return `<span class="sev-badge ${s}">${s} × ${n}</span>`;
+    return `<span class="sev-badge ${s}">${s} × ${escHtml(n)}</span>`;
   }).join('');
 
   const findingItems = findings.map(f => {
     const sev = f.severity || 'low';
-    const lineTag = f.line ? `<span class="finding-line">L${f.line}</span>` : '';
+    const lineTag = f.line ? `<span class="finding-line">L${escHtml(f.line)}</span>` : '';
     const suggestion = f.suggestion ? `<div class="finding-suggestion">${escHtml(f.suggestion)}</div>` : '';
     return `
       <div class="finding-item">
         <div class="finding-top">
-          <span class="sev-badge ${sev}" style="font-size:.56rem;padding:3px 9px">${sev}</span>
+          <span class="sev-badge ${escHtml(sev)}" style="font-size:.56rem;padding:3px 9px">${escHtml(sev)}</span>
           <span class="finding-title">${escHtml(f.title || '')}</span>
           ${lineTag}
         </div>
@@ -1161,7 +1161,7 @@ function renderFindings(d) {
       <div class="findings-header">
         <span class="findings-title">Review Findings</span>
         <div class="score-badge">
-          <span class="score-num" style="color:${scoreColor}">${score}</span>
+          <span class="score-num" style="color:${scoreColor}">${escHtml(score)}</span>
           <span class="score-label">/ 100</span>
         </div>
       </div>

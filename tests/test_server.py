@@ -74,6 +74,19 @@ def test_review_file_blocks_path_traversal():
     assert "outside the allowed root" in res.json()["detail"]
 
 
+@patch("src.agent.client")
+def test_review_file_blocks_secret_files(mock_client, tmp_path, monkeypatch):
+    import ui.server
+    (tmp_path / ".env").write_text("GROQ_API_KEY=secret")
+    (tmp_path / ".git").mkdir()
+    (tmp_path / ".git" / "config").write_text("[remote]")
+    monkeypatch.setattr(ui.server, "FILE_ROOT", tmp_path.resolve())
+    for path in (".env", ".git/config"):
+        res = _client().post("/review-file", json={"path": path})
+        assert res.status_code == 403
+    mock_client.chat.completions.create.assert_not_called()
+
+
 def test_review_file_rejects_empty_path():
     res = _client().post("/review-file", json={"path": ""})
     assert res.status_code == 422

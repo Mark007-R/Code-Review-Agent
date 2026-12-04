@@ -173,7 +173,7 @@ pytest -q
 ## Notes
 
 - Conversation history is in-memory only and resets when process restarts.
-- File review uses local filesystem paths passed to the backend.
+- File review uses local filesystem paths passed to the backend. `.env` files and anything under `.git` are refused so secrets are never sent to the model.
 - Keep secrets in `.env`; do not commit real API keys.
 
 ## Quick troubleshooting

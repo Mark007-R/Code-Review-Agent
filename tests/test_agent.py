@@ -179,6 +179,13 @@ def test_score_format_invalid_json():
     assert 0.0 <= score <= 1.0
 
 
+def test_scorers_handle_non_object_json():
+    from src.benchmark import score_format, score_false_positives
+    for text in ("[]", "42", '{"findings": null}', '{"findings": ["x", {"description": null}]}'):
+        assert 0.0 <= score_format(text) <= 1.0
+        assert score_false_positives(text, "x = 1") == 1.0
+
+
 def test_compute_composite_perfect():
     from src.benchmark import compute_composite, MAX_SCORE
     dims = {k: 1.0 for k in ["accuracy", "relevance", "specificity", "latency", "format", "false_pos"]}

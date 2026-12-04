@@ -84,6 +84,8 @@ def handle_file(req: FileRequest):
         response = review_file(str(safe_path))
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail=f"File not found: {req.path}")
+    except (OSError, UnicodeDecodeError):
+        raise HTTPException(status_code=400, detail=f"Not a readable text file: {req.path}")
     except AgentError as exc:
         raise HTTPException(status_code=502, detail=str(exc))
     return {"response": response, "history_length": len(conversation_history)}

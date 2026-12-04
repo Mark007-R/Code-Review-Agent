@@ -163,6 +163,9 @@ def main() -> None:
         except FileNotFoundError as exc:
             print(f"Agent: File not found: {exc.filename or file_cmd_path}\n")
             continue
+        except (OSError, UnicodeDecodeError):
+            print(f"Agent: Not a readable text file: {file_cmd_path}\n")
+            continue
         except AgentError as exc:
             print(f"Agent: {exc}\n")
             continue

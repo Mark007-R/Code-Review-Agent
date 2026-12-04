@@ -54,6 +54,20 @@ def test_review_file_returns_404_for_missing_file():
     assert "File not found" in res.json()["detail"]
 
 
+def test_review_file_returns_400_for_directory():
+    res = _client().post("/review-file", json={"path": "src"})
+    assert res.status_code == 400
+    assert "Not a readable text file" in res.json()["detail"]
+
+
+def test_review_file_returns_400_for_binary_file(tmp_path, monkeypatch):
+    import ui.server
+    (tmp_path / "blob.bin").write_bytes(b"\xff\xfe\x00\x81")
+    monkeypatch.setattr(ui.server, "FILE_ROOT", tmp_path.resolve())
+    res = _client().post("/review-file", json={"path": "blob.bin"})
+    assert res.status_code == 400
+
+
 def test_review_file_blocks_path_traversal():
     res = _client().post("/review-file", json={"path": "../../../../etc/passwd"})
     assert res.status_code == 403

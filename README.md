@@ -111,10 +111,12 @@ Main API routes:
 
 - `GET /` -> serves UI
 - `POST /chat` -> sends free-form message to agent
-- `POST /review-file` -> reviews a local file path
+- `POST /review-file` -> reviews a local file path (only under the project root, or `QUESTAGENT_FILE_ROOT` if set; other paths get 403)
 - `POST /reset` -> clears conversation history
 - `GET /history` -> returns in-memory chat history
 - `GET /health` -> health/model/provider info
+
+CORS allows only `http://localhost:8000` and `http://127.0.0.1:8000` by default; set `CORS_ALLOW_ORIGINS` (comma-separated) to change that.
 
 ## Run benchmark
 
